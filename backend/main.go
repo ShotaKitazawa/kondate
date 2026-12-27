@@ -73,7 +73,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.Handle("/api/", authHeaderMiddleware(srv, *disableOIDC))
-	mux.Handle("/", http.FileServer(http.FS(sub)))
+	mux.Handle("/", staticHandler(sub))
 
 	addr := getenv("ADDR", ":8080")
 	slog.Info("starting server", "addr", addr)
@@ -81,6 +81,18 @@ func main() {
 		slog.Error("server error", "error", err)
 		os.Exit(1)
 	}
+}
+
+func staticHandler(fsys fs.FS) http.Handler {
+	files := http.FileServer(http.FS(fsys))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Not http.ServeFileFS: it also redirects paths ending in /index.html.
+		if r.URL.Path == "/index.html" {
+			r = r.Clone(r.Context())
+			r.URL.Path = "/"
+		}
+		files.ServeHTTP(w, r)
+	})
 }
 
 func authHeaderMiddleware(next http.Handler, disableOIDC bool) http.Handler {
