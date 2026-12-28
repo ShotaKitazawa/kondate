@@ -2,6 +2,8 @@
 backend/tmp/
 backend/build-errors.log
 backend/.deps_age_cache
+sidecar/.deps_age_cache
+sidecar/sidecar
 
 # Static embed placeholder (built by Dockerfile)
 backend/static/
@@ -15,6 +17,7 @@ frontend/.pnpm-store/
 # Environment
 .env
 .env.local
+.envrc
 
 # OS
 .DS_Store

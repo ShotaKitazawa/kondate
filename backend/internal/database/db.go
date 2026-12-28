@@ -3,6 +3,7 @@ package database
 import (
 	"database/sql"
 	_ "embed"
+	"strings"
 
 	_ "modernc.org/sqlite"
 )
@@ -12,7 +13,12 @@ var schemaSQL string
 
 // Open opens a SQLite database at dsn and runs schema migrations.
 func Open(dsn string) (*sql.DB, error) {
-	db, err := sql.Open("sqlite", dsn)
+	sep := "?"
+	if strings.Contains(dsn, "?") {
+		sep = "&"
+	}
+	// Not a one-off PRAGMA statement: it would be lost if the pool replaced the connection.
+	db, err := sql.Open("sqlite", dsn+sep+"_pragma=busy_timeout(5000)")
 	if err != nil {
 		return nil, err
 	}

@@ -10,7 +10,7 @@
  * On violation: identifies the direct dependency responsible via `go mod graph`
  * and suggests a downgrade command.
  *
- * Usage: node scripts/check_deps_age_backend.ts
+ * Usage: node scripts/check_deps_age_backend.ts [module dir, default: backend]
  * Tests: node --test scripts/check_deps_age_backend.ts
  */
 
@@ -152,7 +152,7 @@ if (process.env.NODE_TEST_CONTEXT) {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 if (!process.env.NODE_TEST_CONTEXT) {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'backend');
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', process.argv[2] ?? 'backend');
   const cacheFile = resolve(root, '.deps_age_cache');
 
   const now = new Date();

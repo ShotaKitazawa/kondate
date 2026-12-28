@@ -16,7 +16,7 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ hashFiles('backend/go.sum') }}
+          key: go-${{ hashFiles('backend/go.sum', 'sidecar/go.sum') }}
           restore-keys: go-
 
       - name: Get pnpm store path

@@ -8,6 +8,10 @@ on:
 jobs:
   cleanup:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suffix: ['', '-sheets-sync']
     permissions:
       packages: write
       pull-requests: read
@@ -17,8 +21,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}
           REPO: ${{ github.event.repository.name }}
+          PACKAGE: ${{ github.event.repository.name }}${{ matrix.suffix }}
         run: |
-          gh api "/users/${OWNER}/packages/container/${REPO}/versions" \
+          gh api "/users/${OWNER}/packages/container/${PACKAGE}/versions" \
             --paginate \
             --jq '.[] | {id: .id, tags: .metadata.container.tags}' \
           | jq -r 'select(.tags[] | test("^pr-[0-9]+$")) | "\(.id) \(.tags[] | select(test("^pr-[0-9]+$")))"' \
@@ -28,9 +33,9 @@ jobs:
                 --jq '.state' 2>/dev/null || echo "not_found")
 
               if [ "$STATE" = "closed" ] || [ "$STATE" = "not_found" ]; then
-                gh api --method DELETE "/users/${OWNER}/packages/container/${REPO}/versions/${VERSION_ID}"
-                echo "Deleted ghcr.io/${OWNER}/${REPO}:${TAG} (PR #${PR_NUMBER} is ${STATE})"
+                gh api --method DELETE "/users/${OWNER}/packages/container/${PACKAGE}/versions/${VERSION_ID}"
+                echo "Deleted ghcr.io/${OWNER}/${PACKAGE}:${TAG} (PR #${PR_NUMBER} is ${STATE})"
               else
-                echo "Skipping ghcr.io/${OWNER}/${REPO}:${TAG} (PR #${PR_NUMBER} is ${STATE})"
+                echo "Skipping ghcr.io/${OWNER}/${PACKAGE}:${TAG} (PR #${PR_NUMBER} is ${STATE})"
               fi
             done
