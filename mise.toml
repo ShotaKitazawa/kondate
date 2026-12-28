@@ -119,7 +119,7 @@ run = "test -z \"$(gofmt -l .)\""
 
 [tasks.ci-lint-backend]
 dir = "{{config_root}}/backend"
-run = "golangci-lint run"
+run = "golangci-lint run --allow-parallel-runners"
 
 [tasks.ci-test-backend]
 dir = "{{config_root}}/backend"
@@ -142,7 +142,7 @@ run = "test -z \"$(gofmt -l .)\""
 
 [tasks.ci-lint-sidecar]
 dir = "{{config_root}}/sidecar"
-run = "golangci-lint run"
+run = "golangci-lint run --allow-parallel-runners"
 
 [tasks.ci-test-sidecar]
 dir = "{{config_root}}/sidecar"
