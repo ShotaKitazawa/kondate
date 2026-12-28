@@ -39,10 +39,14 @@ dir = "{{config_root}}/frontend"
 run = "pnpm run generate-icons"
 
 [tasks.format]
-depends = ["format-backend", "format-frontend"]
+depends = ["format-backend", "format-sidecar", "format-frontend"]
 
 [tasks.format-backend]
 dir = "{{config_root}}/backend"
+run = "gofmt -w ."
+
+[tasks.format-sidecar]
+dir = "{{config_root}}/sidecar"
 run = "gofmt -w ."
 
 [tasks.format-frontend]
@@ -53,6 +57,14 @@ run = "pnpm run format"
 dir = "{{config_root}}/backend"
 run = "go test -v ./..."
 
+[tasks.test-sidecar]
+dir = "{{config_root}}/sidecar"
+run = "go test -v ./..."
+
+[tasks.tidy-sidecar]
+dir = "{{config_root}}/sidecar"
+run = "go mod tidy"
+
 [tasks.test-frontend]
 dir = "{{config_root}}/frontend"
 run = "pnpm run test"
@@ -60,7 +72,7 @@ run = "pnpm run test"
 # ci: backend and frontend pipelines run in parallel via depends
 # ordering within each pipeline is enforced by && in ci-backend / ci-frontend
 [tasks.ci]
-depends = ["ci-backend", "ci-frontend"]
+depends = ["ci-backend", "ci-sidecar", "ci-frontend"]
 
 [tasks.ci-backend]
 run = """
@@ -70,6 +82,16 @@ run = """
   mise run ci-lint-backend &&
   mise run ci-test-backend &&
   mise run ci-build-backend
+"""
+
+[tasks.ci-sidecar]
+run = """
+  mise run ci-install-sidecar &&
+  mise run ci-deps-sidecar &&
+  mise run ci-fmt-sidecar &&
+  mise run ci-lint-sidecar &&
+  mise run ci-test-sidecar &&
+  mise run ci-build-sidecar
 """
 
 [tasks.ci-frontend]
@@ -97,7 +119,7 @@ run = "test -z \"$(gofmt -l .)\""
 
 [tasks.ci-lint-backend]
 dir = "{{config_root}}/backend"
-run = "golangci-lint run"
+run = "golangci-lint run --allow-parallel-runners"
 
 [tasks.ci-test-backend]
 dir = "{{config_root}}/backend"
@@ -106,6 +128,29 @@ run = "go test -v ./..."
 [tasks.ci-build-backend]
 dir = "{{config_root}}/backend"
 run = "go build ./..."
+
+[tasks.ci-install-sidecar]
+dir = "{{config_root}}/sidecar"
+run = "go mod download"
+
+[tasks.ci-deps-sidecar]
+run = "node {{config_root}}/scripts/check_deps_age_backend.ts sidecar"
+
+[tasks.ci-fmt-sidecar]
+dir = "{{config_root}}/sidecar"
+run = "test -z \"$(gofmt -l .)\""
+
+[tasks.ci-lint-sidecar]
+dir = "{{config_root}}/sidecar"
+run = "golangci-lint run --allow-parallel-runners"
+
+[tasks.ci-test-sidecar]
+dir = "{{config_root}}/sidecar"
+run = "go test -v ./..."
+
+[tasks.ci-build-sidecar]
+dir = "{{config_root}}/sidecar"
+run = "go build -o /dev/null ."
 
 [tasks.ci-install-frontend]
 dir = "{{config_root}}/frontend"

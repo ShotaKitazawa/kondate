@@ -23,7 +23,7 @@ jobs:
         working-directory: manifests
         run: |
           IMAGE=$(echo "ghcr.io/${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          kustomize edit set image ${IMAGE}:${{ github.ref_name }}
+          kustomize edit set image ${IMAGE}:${{ github.ref_name }} ${IMAGE}-sheets-sync:${{ github.ref_name }}
 
       - name: Build manifests
         run: kustomize build ./manifests > install.yaml

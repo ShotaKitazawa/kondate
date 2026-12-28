@@ -53,3 +53,23 @@ jobs:
             PNPM_VERSION=${{ steps.mise-versions.outputs.pnpm }}
           cache-from: type=gha,scope=app
           cache-to: type=gha,mode=max,scope=app
+
+      - uses: docker/metadata-action@v6
+        id: meta-sheets-sync
+        with:
+          images: ghcr.io/${{ github.repository }}-sheets-sync
+          tags: |
+            type=ref,event=pr,enable=${{ github.event_name == 'pull_request' }}
+            type=ref,event=branch,enable=${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/') }}
+            type=ref,event=tag,enable=${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: sidecar
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta-sheets-sync.outputs.tags }}
+          labels: ${{ steps.meta-sheets-sync.outputs.labels }}
+          build-args: |
+            GO_VERSION=${{ steps.mise-versions.outputs.go }}
+          cache-from: type=gha,scope=sheets-sync
+          cache-to: type=gha,mode=max,scope=sheets-sync
