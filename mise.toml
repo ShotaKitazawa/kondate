@@ -4,6 +4,7 @@ golangci-lint = "latest"
 node = "24"
 pnpm = "11.8.0"
 air = "latest"
+kustomize = "5.8.3"
 
 [tasks.dev]
 run = """
